@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Senja Kembar — Twin Dusk | Spot the Difference</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='10' cy='16' r='7' fill='%23ffd166'/%3E%3Ccircle cx='22' cy='16' r='7' fill='none' stroke='%237ee787' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --ink:#fff4dc; --dim:#c9b6e8; --gold:#ffd166; --gold2:#ffb35c;
+    --panel:rgba(255,214,150,.12); --line:rgba(255,214,150,.42); --good:#7ee787;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif;color:var(--ink);
+    background:
+      radial-gradient(900px 420px at 18% -8%,rgba(230,112,58,.35),transparent 60%),
+      radial-gradient(900px 500px at 86% -12%,rgba(123,80,200,.45),transparent 62%),
+      linear-gradient(180deg,#241645,#140c2a 70%);
+    overflow:hidden;user-select:none;
+  }
+  #app{max-width:1240px;margin:0 auto;padding:5px 10px}
+  header{
+    height:48px;display:flex;align-items:center;gap:13px;padding:4px 14px;
+    background:linear-gradient(180deg,rgba(255,214,150,.16),rgba(255,214,150,.05));
+    border:1px solid var(--line);border-radius:13px;
+  }
+  h1{font-size:21px;letter-spacing:.4px;color:#ffd996;white-space:nowrap;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+  h1 small{display:block;font-size:9.5px;letter-spacing:2.6px;color:var(--dim);font-weight:400}
+  .stat{text-align:center;min-width:72px}
+  .stat b{display:block;font-size:18px;line-height:1.05}
+  .stat span{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim)}
+  #comboVal{color:var(--gold2)}
+  #clock{flex:1;display:flex;align-items:center;gap:10px}
+  #clock .stat{min-width:52px}
+  #barOuter{flex:1;height:12px;border-radius:8px;overflow:hidden;background:rgba(0,0,0,.48);border:1px solid var(--line)}
+  #bar{height:100%;width:100%;border-radius:8px;background:linear-gradient(90deg,#ff9d5c,var(--gold),var(--good));transition:width .18s linear}
+  #bar.low{background:linear-gradient(90deg,#e63946,#ff7b54)}
+  button{
+    font:inherit;font-weight:700;font-size:14px;cursor:pointer;border:0;border-radius:9px;
+    padding:7px 13px;color:#2b1a08;background:linear-gradient(180deg,#ffe3a3,var(--gold2));
+    box-shadow:0 3px 0 #96581d;
+  }
+  button:active{transform:translateY(2px);box-shadow:0 1px 0 #96581d}
+  button:disabled{opacity:.42;cursor:default}
+  button.ghost{background:rgba(255,255,255,.1);color:var(--ink);border:1px solid var(--line);box-shadow:0 3px 0 rgba(0,0,0,.42)}
+  main{position:relative;display:flex;gap:12px;margin-top:8px}
+  .panel{flex:1;position:relative;min-width:0}
+  .panel canvas{
+    width:100%;display:block;border-radius:13px;cursor:crosshair;background:#241845;
+    border:3px solid rgba(255,214,150,.5);box-shadow:0 10px 26px rgba(0,0,0,.52);
+  }
+  .panel.active canvas{border-color:var(--gold)}
+  .tag{
+    position:absolute;top:8px;left:10px;z-index:2;pointer-events:none;
+    padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:2px;
+    color:#ffd996;background:rgba(18,11,36,.74);border:1px solid var(--line);
+  }
+  footer{
+    height:38px;margin-top:8px;display:flex;align-items:center;gap:15px;padding:4px 16px;
+    background:rgba(18,11,36,.58);border:1px solid rgba(255,214,150,.3);border-radius:13px;font-size:14px;
+  }
+  #remain{font-size:17px;font-weight:700;color:var(--gold);white-space:nowrap}
+  #dots{display:flex;gap:6px}
+  .dot{width:17px;height:17px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;font-size:11px;color:transparent}
+  .dot.on{background:var(--good);border-color:var(--good);color:#143d17;font-weight:700}
+  #msg{flex:1;color:#eadfff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .keys{color:var(--dim);font-size:11.5px;white-space:nowrap}
+  #overlay{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:rgba(14,8,30,.6);border-radius:13px;backdrop-filter:blur(2px)}
+  #overlay[hidden]{display:none}
+  .card{
+    max-width:570px;text-align:center;padding:24px 38px;border-radius:18px;
+    background:linear-gradient(180deg,#382562,#21143f);border:2px solid rgba(255,214,150,.62);
+    box-shadow:0 18px 50px rgba(0,0,0,.62);
+  }
+  .card h2{font-size:34px;color:#ffd996;margin-bottom:8px;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+  .card p{color:#eadfff;font-size:15px;line-height:1.55;margin-bottom:11px}
+  .card .big{font-size:20px;font-weight:700;color:#fff4dc}
+  .card button{font-size:18px;padding:11px 30px;margin-top:5px}
+  .card .fine{font-size:12px;color:var(--dim);margin-top:10px;margin-bottom:0}
+  .shake{animation:shake .32s}
+  @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>SENJA KEMBAR<small>TWIN DUSK · SPOT THE DIFFERENCE</small></h1>
+    <div class="stat"><b id="levelStat">1 / 6</b><span id="levelName">Dusk Village</span></div>
+    <div class="stat"><b id="scoreStat">0</b><span>Score</span></div>
+    <div class="stat"><b id="comboVal">×1</b><span>Combo</span></div>
+    <div id="clock">
+      <div class="stat"><b id="timeStat">90</b><span>Seconds</span></div>
+      <div id="barOuter"><div id="bar"></div></div>
+    </div>
+    <button id="hintBtn" title="Hint (H)">💡 Hint ×3</button>
+    <button id="pauseBtn" class="ghost" title="Pause (P)">⏸</button>
+    <button id="muteBtn" class="ghost" title="Mute (M)">🔊</button>
+    <button id="restartBtn" class="ghost" title="Restart">↻</button>
+  </header>
+
+  <main id="stage">
+    <section class="panel active" id="panelL"><span class="tag">ORIGINAL</span><canvas id="cvL" width="612" height="372"></canvas></section>
+    <section class="panel" id="panelR"><span class="tag">TWIN</span><canvas id="cvR" width="612" height="372"></canvas></section>
+    <div id="overlay">
+      <div class="card">
+        <h2 id="ovTitle">Senja Kembar</h2>
+        <p id="ovText">Two twin pictures of one dusk scene — but the twin quietly changed
+          a few details. Click a difference on <b>either</b> picture to ring it on both.
+          A wrong click costs 5 seconds. Find them all before the light fades!</p>
+        <p class="big" id="ovBig"></p>
+        <button id="ovBtn">▶ Play</button>
+        <p class="fine">Mouse or arrows / WASD + Enter · Tab switches picture · H hint · P pause · M mute</p>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div id="remain">🔍 5 differences remain</div>
+    <div id="dots"></div>
+    <div id="msg">Find every change hiding in the twin picture.</div>
+    <div class="keys">Click either picture · wrong click −5s</div>
+  </footer>
+</div>
+
+<script>
+"use strict";
+/*
+  Senja Kembar — Twin Dusk
+  ------------------------
+  A complete spot-the-difference game with no assets and no network calls.
+  Every scene is painted procedurally on canvas from a fixed seed. The right
+  panel starts as an exact copy of the left, then a handful of objects are
+  removed, recoloured, resized, moved, or added — those mutations are the
+  differences the player hunts. Sound is synthesised with WebAudio.
+*/
+
+const BOARD_W = 612, BOARD_H = 372;
+const el = (id) => document.getElementById(id);
+const boardL = el("cvL"), boardR = el("cvR");
+const penL = boardL.getContext("2d"), penR = boardR.getContext("2d");
+const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+
+/* Deterministic PRNG so a level is identical on every visit. */
+function seededRandom(seed) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6D2B79F5) >>> 0;
+    let z = state;
+    z = Math.imul(z ^ (z >>> 15), z | 1);
+    z ^= z + Math.imul(z ^ (z >>> 7), z | 61);
+    return ((z ^ (z >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/* Six dusk scenes. Later levels pack more objects, hide more differences,
+   and allow less time. `cast` is the repeating menu of object kinds. */
+const LEVELS = [
+  { name:"Dusk Village",    seed:1103, count:22, diffs:5,  seconds:90,
+    sky:["#2b1b52","#7a3b69","#e2703a","#ffb35c"], ground:"#2e4a34", hills:"#3a2a5e",
+    orb:[492,118,34,"#ffd166"], cast:["house","tree","lamp","cloud","bird","flower","house","tree"] },
+  { name:"Night Market",    seed:2207, count:26, diffs:6,  seconds:85,
+    sky:["#160f38","#33235f","#6d3b8a","#c65d7b"], ground:"#3a2a44", hills:"#241845",
+    orb:[96,74,24,"#f6ecd9"], cast:["stall","lamp","balloon","sign","tree","star","stall","lamp"] },
+  { name:"Harbour Dawn",    seed:3313, count:28, diffs:7,  seconds:80,
+    sky:["#1d2a5e","#4a5a9e","#e88ca0","#ffd9a0"], ground:"#1f4a5e", hills:"#2a3566",
+    orb:[306,150,30,"#ffe3a3"], cast:["boat","house","lamp","bird","cloud","buoy","boat","sign"] },
+  { name:"Festival Garden", seed:4417, count:30, diffs:8,  seconds:80,
+    sky:["#241845","#5e2a63","#b84a6e","#ff9d5c"], ground:"#274a2e", hills:"#33235f",
+    orb:[520,92,26,"#ffd166"], cast:["tree","flower","balloon","lamp","bird","bench","tree","flower"] },
+  { name:"Rooftop City",    seed:5521, count:32, diffs:9,  seconds:75,
+    sky:["#0f1030","#2a2a63","#5e3b8a","#e2703a"], ground:"#241c3a", hills:"#1a1433",
+    orb:[120,66,22,"#f6ecd9"], cast:["house","antenna","lamp","cloud","star","bird","house","sign"] },
+  { name:"Star Lake",       seed:6637, count:34, diffs:10, seconds:75,
+    sky:["#0b0f33","#1d2a5e","#3b4a8a","#7a6eb8"], ground:"#16324a", hills:"#141c42",
+    orb:[470,70,24,"#f6ecd9"], cast:["boat","tree","star","lamp","flower","bird","boat","tree"] },
+];
+
+const SKY_KINDS = new Set(["cloud","bird","star","balloon"]);
+const LOW_KINDS = new Set(["flower","bench","buoy"]);
+const COLOURS = {
+  house:["#e88ca0","#ffd166","#8be08b","#7ac7e8","#f6ecd9","#ff9d5c"],
+  stall:["#e63946","#ffd166","#2a9d8f","#f4845f","#9b5de5","#00bbf9"],
+  tree:["#2e7d4f","#43aa5e","#1f6e5e","#7ac74f","#e2703a","#b84a6e"],
+  lamp:["#ffd166","#ffb35c","#ffe3a3","#ff9d5c"],
+  cloud:["#f6ecd9","#e8dcff","#ffd9e8","#d9e8ff"],
+  bird:["#241845","#3a2a5e","#160f38"],
+  flower:["#ff5d8f","#ffd166","#c77dff","#ff9d5c","#f6ecd9","#e63946"],
+  balloon:["#e63946","#ffd166","#00bbf9","#9b5de5","#2a9d8f","#ff5d8f"],
+  sign:["#ffd166","#ff5d8f","#8be08b","#7ac7e8","#ffb35c"],
+  boat:["#e63946","#2a9d8f","#ffd166","#7ac7e8","#f4845f"],
+  buoy:["#e63946","#ffd166","#f6ecd9","#ff9d5c"],
+  bench:["#b08968","#7f5539","#9c6644","#606c38"],
+  antenna:["#cdb8e8","#ffd166","#ff5d8f","#8be08b"],
+  star:["#ffd166","#f6ecd9","#ffe3a3"],
+};
+const HIT_RADIUS = { house:34, stall:32, tree:30, lamp:20, cloud:30, bird:17,
+  flower:15, balloon:24, sign:22, boat:32, buoy:16, bench:24, antenna:22, star:14 };
+
+/*
+  Build one level: scatter the cast on jittered grid slots (so neighbours
+  rarely cover each other), clone the cast for the twin, then apply one
+  mutation per difference, keeping targets well spread across the board.
+*/
+function buildLevel(index) {
+  const spec = LEVELS[index];
+  const rnd = seededRandom(spec.seed);
+
+  const slots = [];
+  for (let row = 0; row < 4; row++)
+    for (let col = 0; col < 8; col++) slots.push([col, row]);
+  for (let i = slots.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [slots[i], slots[j]] = [slots[j], slots[i]];
+  }
+
+  const original = [];
+  let slotCursor = 0;
+  for (let n = 0; n < spec.count; n++) {
+    const kind = spec.cast[n % spec.cast.length];
+    let x = 0, y = 0;
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const [col, row] = slots[slotCursor++ % slots.length];
+      x = 44 + col * 74 + (rnd() - 0.5) * 34;
+      if (SKY_KINDS.has(kind)) y = 34 + rnd() * 96;
+      else if (LOW_KINDS.has(kind)) y = 292 + rnd() * 52;
+      else y = 168 + row * 46 + (rnd() - 0.5) * 26;
+      if (!original.some((o) => Math.hypot(o.x - x, o.y - y) < 52)) break;
+    }
+    original.push({
+      id: n, kind,
+      x: clamp(x, 36, BOARD_W - 36), y: clamp(y, 28, BOARD_H - 26),
+      scale: 0.8 + rnd() * 0.45,
+      colour: Math.floor(rnd() * COLOURS[kind].length),
+      variant: Math.floor(rnd() * 3),
+      facing: rnd() < 0.5 ? -1 : 1,
+      gone: false,
+    });
+  }
+
+  const twin = original.map((o) => ({ ...o }));
+  const mutationCycle = ["remove", "recolor", "resize", "move", "add"];
+  const visitingOrder = original.map((o) => o.id).sort(() => rnd() - 0.5);
+  const differences = [];
+
+  for (const id of visitingOrder) {
+    if (differences.length >= spec.diffs) break;
+    const source = original[id];
+    const tooClose = differences.some((d) => Math.hypot(d.x - source.x, d.y - source.y) < 86);
+    if (tooClose) continue;
+
+    const mutation = mutationCycle[differences.length % mutationCycle.length];
+    const target = twin[id];
+    let markX = source.x, markY = source.y;
+
+    if (mutation === "remove") {
+      target.gone = true;
+    } else if (mutation === "recolor") {
+      const paletteSize = COLOURS[source.kind].length;
+      target.colour = (source.colour + 1 + Math.floor(rnd() * (paletteSize - 1))) % paletteSize;
+    } else if (mutation === "resize") {
+      target.scale = source.scale * (rnd() < 0.5 ? 0.58 : 1.5);
+    } else if (mutation === "move") {
+      target.x = clamp(source.x + (rnd() < 0.5 ? -44 : 44), 36, BOARD_W - 36);
+      target.y = clamp(source.y + (rnd() < 0.5 ? -20 : 20), 28, BOARD_H - 26);
+      markX = (source.x + target.x) / 2;
+      markY = (source.y + target.y) / 2;
+    } else { /* add: a bonus object exists only in the twin */
+      const extra = {
+        id: 900 + differences.length, kind: source.kind,
+        x: clamp(source.x + (rnd() < 0.5 ? -58 : 58), 36, BOARD_W - 36),
+        y: clamp(source.y + (rnd() - 0.5) * 30, 28, BOARD_H - 26),
+        scale: 0.85 + rnd() * 0.3,
+        colour: Math.floor(rnd() * COLOURS[source.kind].length),
+        variant: Math.floor(rnd() * 3), facing: 1, gone: false,
+      };
+      twin.push(extra);
+      markX = extra.x; markY = extra.y;
+    }
+
+    differences.push({
+      x: markX, y: markY,
+      r: Math.max(30, HIT_RADIUS[source.kind] * source.scale + 8),
+      kind: mutation, found: false, foundAt: 0,
+    });
+  }
+  return { original, twin, differences };
+}
+
+/* ---------------- procedural painting ---------------- */
+
+function disc(ctx, x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); }
+function box(ctx, x, y, w, h) { ctx.fillRect(x, y, w, h); }
+function poly(ctx, points) {
+  ctx.beginPath();
+  points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+  ctx.closePath(); ctx.fill();
+}
+
+/* Backdrop shared verbatim by both panels: gradient sky, twinkling stars,
+   glowing sun/moon, hill silhouette, shimmering ground, festival lights. */
+function paintBackdrop(ctx, spec, now) {
+  const sky = ctx.createLinearGradient(0, 0, 0, BOARD_H);
+  spec.sky.forEach((c, i) => sky.addColorStop(i / (spec.sky.length - 1), c));
+  ctx.fillStyle = sky;
+  box(ctx, 0, 0, BOARD_W, BOARD_H);
+
+  const starRnd = seededRandom(spec.seed * 7 + 1);
+  ctx.fillStyle = "#fff6dd";
+  for (let i = 0; i < 44; i++) {
+    const x = starRnd() * BOARD_W, y = starRnd() * 170, r = 0.7 + starRnd() * 1.5;
+    ctx.globalAlpha = 0.35 + 0.55 * Math.abs(Math.sin(now / 900 + i));
+    disc(ctx, x, y, r);
+  }
+  ctx.globalAlpha = 1;
+
+  const [orbX, orbY, orbR, orbColour] = spec.orb;
+  const halo = ctx.createRadialGradient(orbX, orbY, orbR * 0.4, orbX, orbY, orbR * 3.2);
+  halo.addColorStop(0, "rgba(255,209,102,.55)");
+  halo.addColorStop(1, "rgba(255,209,102,0)");
+  ctx.fillStyle = halo;
+  box(ctx, orbX - orbR * 3.2, orbY - orbR * 3.2, orbR * 6.4, orbR * 6.4);
+  ctx.fillStyle = orbColour;
+  disc(ctx, orbX, orbY, orbR);
+
+  const hillRnd = seededRandom(spec.seed * 13 + 5);
+  ctx.fillStyle = spec.hills;
+  ctx.beginPath();
+  ctx.moveTo(0, 238);
+  for (let x = 0; x <= BOARD_W; x += 38) ctx.lineTo(x, 196 + hillRnd() * 44);
+  ctx.lineTo(BOARD_W, 262); ctx.lineTo(0, 262);
+  ctx.closePath(); ctx.fill();
+
+  ctx.fillStyle = spec.ground;
+  box(ctx, 0, 258, BOARD_W, BOARD_H - 258);
+  ctx.strokeStyle = "rgba(255,227,163,.20)"; ctx.lineWidth = 2;
+  for (let i = 0; i < 9; i++) {
+    const y = 272 + i * 12, sway = Math.sin(now / 700 + i * 1.7) * 14;
+    ctx.beginPath(); ctx.moveTo(20 + sway + (i % 3) * 60, y); ctx.lineTo(150 + sway + (i % 3) * 60, y); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(340 - sway, y); ctx.lineTo(520 - sway, y); ctx.stroke();
+  }
+
+  /* Two swags of festival bulbs strung across the top. */
+  const bulbColours = ["#ffd166", "#ff5d8f", "#8be08b", "#7ac7e8"];
+  ctx.strokeStyle = "rgba(20,12,40,.65)"; ctx.lineWidth = 2;
+  for (const [topY, sag] of [[16, 34], [44, 26]]) {
+    ctx.beginPath();
+    ctx.moveTo(-6, topY);
+    ctx.quadraticCurveTo(BOARD_W / 2, topY + sag * 2, BOARD_W + 6, topY);
+    ctx.stroke();
+    for (let i = 0; i <= 14; i++) {
+      const u = i / 14;
+      const x = -6 + u * (BOARD_W + 12);
+      const y = (1 - u) * (1 - u) * topY + 2 * (1 - u) * u * (topY + sag * 2) + u * u * topY;
+      ctx.fillStyle = bulbColours[i % bulbColours.length];
+      disc(ctx, x, y + 5, 3.4);
+    }
+  }
+}
+
+/* One painter per object kind. Each draws around its own origin; the caller
+   has already translated, scaled and flipped the context. */
+const PAINTERS = {
+  house(ctx, o) {
+    ctx.fillStyle = o.paint; box(ctx, -24, -6, 48, 38);
+    ctx.fillStyle = "#5e2a3a"; poly(ctx, [[-30, -6], [0, -32], [30, -6]]);
+    ctx.fillStyle = "#3a2418"; box(ctx, -6, 12, 13, 20);
+    ctx.fillStyle = "#ffe9a8"; box(ctx, -19, 4, 10, 10); box(ctx, 10, 4, 10, 10);
+    ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.lineWidth = 1.6;
+    ctx.strokeRect(-19, 4, 10, 10); ctx.strokeRect(10, 4, 10, 10);
+    if (o.variant === 0) { ctx.fillStyle = "#8a8a9e"; box(ctx, 13, -30, 8, 16); }
+  },
+  stall(ctx, o) {
+    ctx.fillStyle = "#7f5539"; box(ctx, -26, 2, 52, 30);
+    for (let i = 0; i < 5; i++) {
+      ctx.fillStyle = i % 2 ? "#f6ecd9" : o.paint;
+      poly(ctx, [[-30 + i * 12, -8], [-24 + i * 12, -26], [-12 + i * 12, -26], [-18 + i * 12, -8]]);
+    }
+    ctx.fillStyle = "#ffd166";
+    for (let i = 0; i < 4; i++) disc(ctx, -16 + i * 11, 14, 4.6);
+    ctx.fillStyle = o.paint; box(ctx, -26, 24, 52, 8);
+  },
+  tree(ctx, o) {
+    ctx.fillStyle = "#5e3a22"; box(ctx, -4, 2, 8, 30);
+    ctx.fillStyle = o.paint;
+    for (const [x, y, r] of [[0, -20, 21], [-16, -6, 15], [16, -6, 15], [0, -4, 17]]) disc(ctx, x, y, r);
+    ctx.fillStyle = "rgba(255,209,102,.9)";
+    for (let i = 0; i < 5; i++) disc(ctx, -14 + (i * 37) % 29, -24 + (i * 23) % 26, 2.6);
+  },
+  lamp(ctx, o) {
+    const glow = ctx.createRadialGradient(0, -24, 2, 0, -24, 30);
+    glow.addColorStop(0, "rgba(255,209,102,.75)");
+    glow.addColorStop(1, "rgba(255,209,102,0)");
+    ctx.fillStyle = glow; box(ctx, -30, -54, 60, 60);
+    ctx.strokeStyle = "#241845"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(0, 30); ctx.lineTo(0, -18); ctx.stroke();
+    ctx.fillStyle = o.paint; disc(ctx, 0, -24, 9);
+    ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, -24, 9, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = "#241845"; box(ctx, -8, 28, 16, 5);
+  },
+  cloud(ctx, o, bob) {
+    ctx.translate(0, bob * 0.6);
+    ctx.fillStyle = o.paint; ctx.globalAlpha = 0.92;
+    for (const [x, y, r] of [[-20, 4, 14], [0, -4, 19], [20, 4, 14], [0, 7, 16]]) disc(ctx, x, y, r);
+    ctx.globalAlpha = 1;
+  },
+  bird(ctx, o, bob, now) {
+    ctx.translate(0, bob);
+    ctx.strokeStyle = o.paint; ctx.lineWidth = 3.4; ctx.lineCap = "round";
+    const flap = Math.sin(now / 240 + o.id) * 5;
+    ctx.beginPath();
+    ctx.moveTo(-15, flap); ctx.quadraticCurveTo(-6, -6, 0, 0);
+    ctx.quadraticCurveTo(6, -6, 15, flap);
+    ctx.stroke();
+  },
+  flower(ctx, o) {
+    ctx.strokeStyle = "#2e7d4f"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(0, 16); ctx.quadraticCurveTo(3, 4, 0, -4); ctx.stroke();
+    ctx.fillStyle = o.paint;
+    for (let i = 0; i < 6; i++) {
+      const a = (i * Math.PI) / 3;
+      disc(ctx, Math.cos(a) * 8, -9 + Math.sin(a) * 8, 6);
+    }
+    ctx.fillStyle = "#ffd166"; disc(ctx, 0, -9, 5);
+  },
+  balloon(ctx, o, bob) {
+    ctx.translate(0, bob);
+    ctx.fillStyle = o.paint;
+    ctx.beginPath(); ctx.ellipse(0, -14, 15, 18, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,.45)";
+    ctx.beginPath(); ctx.ellipse(-5, -20, 4.5, 7, -0.4, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "rgba(246,236,217,.8)"; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(0, 4); ctx.quadraticCurveTo(5, 16, 0, 30); ctx.stroke();
+  },
+  sign(ctx, o) {
+    ctx.fillStyle = "#5e3a22"; box(ctx, -3, -2, 6, 32);
+    ctx.fillStyle = o.paint;
+    poly(ctx, [[-20, -24], [12, -24], [22, -15], [12, -6], [-20, -6]]);
+    ctx.fillStyle = "#241845";
+    ctx.font = "bold 13px Trebuchet MS"; ctx.textAlign = "center";
+    ctx.fillText(["★", "♥", "☾", "✿", "♪"][o.variant % 5], 0, -11);
+  },
+  boat(ctx, o, bob) {
+    ctx.translate(0, bob * 0.7);
+    ctx.fillStyle = o.paint;
+    poly(ctx, [[-30, 8], [30, 8], [20, 24], [-20, 24]]);
+    ctx.strokeStyle = "#5e3a22"; ctx.lineWidth = 3.4;
+    ctx.beginPath(); ctx.moveTo(0, 8); ctx.lineTo(0, -30); ctx.stroke();
+    ctx.fillStyle = "#f6ecd9"; poly(ctx, [[2, -29], [2, 4], [22, 4]]);
+    ctx.fillStyle = o.paint; poly(ctx, [[-2, -24], [-2, 4], [-17, 4]]);
+  },
+  buoy(ctx, o, bob) {
+    ctx.translate(0, bob * 0.8);
+    ctx.fillStyle = o.paint;
+    poly(ctx, [[-11, 12], [11, 12], [6, -10], [-6, -10]]);
+    ctx.fillStyle = "#f6ecd9"; box(ctx, -8.5, 0, 17, 6);
+    ctx.fillStyle = "#ffd166"; disc(ctx, 0, -15, 4.4);
+  },
+  bench(ctx, o) {
+    ctx.fillStyle = o.paint;
+    box(ctx, -24, -12, 48, 6); box(ctx, -24, -2, 48, 6); box(ctx, -24, 9, 48, 6);
+    ctx.fillStyle = "#3a2418"; box(ctx, -20, 15, 6, 14); box(ctx, 14, 15, 6, 14);
+  },
+  antenna(ctx, o, bob, now) {
+    ctx.strokeStyle = "#cdb8e8"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(0, 30); ctx.lineTo(0, -26); ctx.stroke();
+    for (let i = 0; i < 3; i++) {
+      const y = -22 + i * 11, half = 17 - i * 4;
+      ctx.beginPath(); ctx.moveTo(-half, y); ctx.lineTo(half, y); ctx.stroke();
+    }
+    ctx.fillStyle = o.paint;
+    disc(ctx, 0, -30, 4.6 + Math.sin(now / 300 + o.id) * 1.2);
+  },
+  star(ctx, o, bob) {
+    ctx.translate(0, bob * 0.5);
+    ctx.fillStyle = o.paint;
+    const points = [];
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + (i * Math.PI) / 5;
+      const r = i % 2 ? 6 : 14;
+      points.push([Math.cos(a) * r, Math.sin(a) * r]);
+    }
+    poly(ctx, points);
+  },
+};
+
+function paintObject(ctx, object, now) {
+  if (object.gone) return;
+  const palette = COLOURS[object.kind];
+  const view = { ...object, paint: palette[object.colour % palette.length] };
+  ctx.save();
+  ctx.translate(object.x, object.y);
+  ctx.scale(object.scale * object.facing, object.scale);
+  ctx.lineJoin = "round";
+  const bob = Math.sin(now / 600 + object.id * 1.3) * 2;
+  PAINTERS[object.kind](ctx, view, bob, now);
+  ctx.restore();
+}
+
+/* ---------------- tiny WebAudio synth ---------------- */
+
+let audio = null, muted = false;
+function tone(freq, seconds, type = "sine", volume = 0.12, delay = 0) {
+  if (muted) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const start = audio.currentTime + delay;
+    const osc = audio.createOscillator();
+    const gain = audio.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, start);
+    gain.gain.setValueAtTime(volume, start);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + seconds);
+    osc.connect(gain).connect(audio.destination);
+    osc.start(start);
+    osc.stop(start + seconds + 0.02);
+  } catch (err) { /* audio is decoration only */ }
+}
+const sfx = {
+  found: (combo) => { tone(660 + combo * 60, 0.14, "triangle", 0.16); tone(990 + combo * 60, 0.2, "triangle", 0.14, 0.08); },
+  wrong: () => tone(150, 0.25, "sawtooth", 0.08),
+  hint: () => { tone(1180, 0.12, "sine", 0.1); tone(1560, 0.16, "sine", 0.1, 0.1); },
+  win: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.26, "triangle", 0.15, i * 0.12)),
+  lose: () => [392, 330, 262].forEach((f, i) => tone(f, 0.3, "triangle", 0.13, i * 0.16)),
+  tick: () => tone(880, 0.06, "square", 0.04),
+};
+
+/* ---------------- game state ---------------- */
+
+const game = {
+  screen: "menu", /* menu | playing | paused | levelclear | gameover | victory */
+  level: 0, score: 0, combo: 0, hints: 3, mistakes: 0,
+  board: null, timeLeft: 0, lastWholeSecond: -1,
+  activePanel: 0, cursor: { x: BOARD_W / 2, y: BOARD_H / 2 }, cursorVisible: false,
+  wrongMark: null, hintMark: null,
+};
+
+const stillHidden = () => game.board.differences.filter((d) => !d.found).length;
+const say = (text) => { el("msg").textContent = text; };
+
+function refreshHud() {
+  const spec = LEVELS[game.level];
+  el("levelStat").textContent = `${game.level + 1} / ${LEVELS.length}`;
+  el("levelName").textContent = spec.name;
+  el("scoreStat").textContent = game.score;
+  el("comboVal").textContent = "×" + (1 + Math.min(game.combo, 8));
+  el("hintBtn").textContent = `💡 Hint ×${game.hints}`;
+  el("hintBtn").disabled = game.hints <= 0 || game.screen !== "playing";
+
+  const left = game.board ? stillHidden() : spec.diffs;
+  el("remain").textContent = left === 0
+    ? "✓ All differences found!"
+    : `🔍 ${left} difference${left === 1 ? "" : "s"} remain`;
+  el("dots").innerHTML = game.board.differences
+    .map((d) => `<div class="dot${d.found ? " on" : ""}">✓</div>`).join("");
+
+  el("timeStat").textContent = Math.max(0, Math.ceil(game.timeLeft));
+  const bar = el("bar");
+  bar.style.width = clamp((game.timeLeft / spec.seconds) * 100, 0, 100) + "%";
+  bar.classList.toggle("low", game.timeLeft <= 15);
+}
+
+function openOverlay(title, bodyHtml, bigLine, buttonLabel) {
+  el("ovTitle").textContent = title;
+  el("ovText").innerHTML = bodyHtml;
+  el("ovBig").textContent = bigLine || "";
+  el("ovBtn").textContent = buttonLabel;
+  el("overlay").hidden = false;
+}
+function closeOverlay() { el("overlay").hidden = true; }
+
+function loadLevel(index, keepRun) {
+  game.level = index;
+  game.board = buildLevel(index);
+  game.timeLeft = LEVELS[index].seconds;
+  game.combo = 0;
+  game.wrongMark = null;
+  game.hintMark = null;
+  game.lastWholeSecond = -1;
+  if (!keepRun) { game.score = 0; game.hints = 3; game.mistakes = 0; }
+  refreshHud();
+  say(`Level ${index + 1} — ${LEVELS[index].name}: ${game.board.differences.length} changes hide in the twin.`);
+}
+
+function startRun() {
+  loadLevel(0, false);
+  game.screen = "playing";
+  closeOverlay();
+  refreshHud();
+}
+
+function finishLevel() {
+  const bonus = Math.ceil(game.timeLeft) * 10;
+  game.score += bonus;
+  sfx.win();
+  if (game.level + 1 >= LEVELS.length) {
+    game.screen = "victory";
+    openOverlay("🌟 Twin Master!",
+      `Every dusk scene solved with ${game.mistakes} wrong click${game.mistakes === 1 ? "" : "s"}. ` +
+      "The twins can hide nothing from you.",
+      `Final score: ${game.score}`, "↻ Play again");
+  } else {
+    const next = LEVELS[game.level + 1];
+    game.screen = "levelclear";
+    openOverlay(`✓ ${LEVELS[game.level].name} solved!`,
+      `All ${game.board.differences.length} differences ringed. Time bonus +${bonus}. ` +
+      `Next: <b>${next.name}</b> — ${next.diffs} differences, ${next.seconds} seconds, a busier scene.`,
+      `Score: ${game.score}`, "▶ Next level");
+  }
+  refreshHud();
+}
+
+function timeExpired() {
+  game.screen = "gameover";
+  sfx.lose();
+  const left = stillHidden();
+  openOverlay("🌙 The light faded…",
+    `${left} difference${left === 1 ? " was" : "s were"} still hiding in ` +
+    `<b>${LEVELS[game.level].name}</b>. The rings show what you found — try the scene again!`,
+    `Score: ${game.score}`, "↻ Try again");
+  refreshHud();
+}
+
+const MUTATION_WORDS = {
+  remove: "something vanished", recolor: "a colour changed",
+  resize: "a size changed", move: "something moved", add: "something appeared",
+};
+
+/* A guess is judged in board coordinates, whichever panel was clicked.
+   A hit rings the spot on both panels; a miss costs five seconds. */
+function guess(x, y, panel) {
+  if (game.screen !== "playing") return;
+  game.activePanel = panel;
+  const near = (d) => Math.hypot(d.x - x, d.y - y) <= d.r;
+  const hit = game.board.differences.find((d) => !d.found && near(d));
+
+  if (hit) {
+    hit.found = true;
+    hit.foundAt = performance.now();
+    game.combo += 1;
+    const points = 100 * (1 + Math.min(game.combo - 1, 8));
+    game.score += points;
+    sfx.found(game.combo);
+    say(`✓ Found it — ${MUTATION_WORDS[hit.kind]}! +${points} · ${stillHidden()} to go.`);
+    refreshHud();
+    if (stillHidden() === 0) finishLevel();
+    return;
+  }
+
+  if (game.board.differences.some((d) => d.found && near(d))) {
+    say("That one is already ringed — keep looking!");
+    return;
+  }
+
+  game.combo = 0;
+  game.mistakes += 1;
+  game.timeLeft = Math.max(0, game.timeLeft - 5);
+  game.wrongMark = { x, y, panel, at: performance.now() };
+  sfx.wrong();
+  const panelEl = panel === 0 ? el("panelL") : el("panelR");
+  panelEl.classList.remove("shake");
+  void panelEl.offsetWidth; /* restart the animation */
+  panelEl.classList.add("shake");
+  say("✗ Nothing changed there — 5 seconds lost!");
+  refreshHud();
+  if (game.timeLeft <= 0) timeExpired();
+}
+
+function spendHint() {
+  if (game.screen !== "playing" || game.hints <= 0) return;
+  const hidden = game.board.differences.filter((d) => !d.found);
+  if (!hidden.length) return;
+  game.hints -= 1;
+  game.score = Math.max(0, game.score - 50);
+  const pick = hidden[Math.floor(Math.random() * hidden.length)];
+  game.hintMark = { x: pick.x, y: pick.y, r: pick.r, at: performance.now() };
+  sfx.hint();
+  say("💡 A ring of light shimmers around one hiding place (−50).");
+  refreshHud();
+}
+
+function togglePause() {
+  if (game.screen === "playing") {
+    game.screen = "paused";
+    openOverlay("⏸ Paused", "The dusk waits for you.", `Score: ${game.score}`, "▶ Resume");
+    refreshHud();
+  } else if (game.screen === "paused") {
+    game.screen = "playing";
+    closeOverlay();
+    refreshHud();
+  }
+}
+
+/* ---------------- input ---------------- */
+
+el("ovBtn").addEventListener("click", () => {
+  tone(740, 0.1, "triangle", 0.12);
+  if (game.screen === "paused") { togglePause(); return; }
+  if (game.screen === "levelclear") {
+    loadLevel(game.level + 1, true);
+    game.hints += 1; /* a fresh hint for each new scene */
+    game.screen = "playing";
+    closeOverlay();
+    refreshHud();
+    return;
+  }
+  startRun();
+});
+el("hintBtn").addEventListener("click", spendHint);
+el("pauseBtn").addEventListener("click", togglePause);
+el("muteBtn").addEventListener("click", () => {
+  muted = !muted;
+  el("muteBtn").textContent = muted ? "🔇" : "🔊";
+});
+el("restartBtn").addEventListener("click", startRun);
+
+function boardPoint(event, canvas) {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: ((event.clientX - rect.left) / rect.width) * BOARD_W,
+    y: ((event.clientY - rect.top) / rect.height) * BOARD_H,
+  };
+}
+boardL.addEventListener("click", (ev) => { const p = boardPoint(ev, boardL); guess(p.x, p.y, 0); });
+boardR.addEventListener("click", (ev) => { const p = boardPoint(ev, boardR); guess(p.x, p.y, 1); });
+
+const CURSOR_KEYS = {
+  arrowleft: [-1, 0], a: [-1, 0], arrowright: [1, 0], d: [1, 0],
+  arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1],
+};
+document.addEventListener("keydown", (ev) => {
+  const key = ev.key.toLowerCase();
+  if (key === "h") spendHint();
+  else if (key === "p" || key === "escape") togglePause();
+  else if (key === "m") el("muteBtn").click();
+  else if (key === "tab") {
+    ev.preventDefault();
+    game.activePanel = 1 - game.activePanel;
+    game.cursorVisible = true;
+  } else if (CURSOR_KEYS[key]) {
+    ev.preventDefault();
+    game.cursorVisible = true;
+    const step = ev.shiftKey ? 6 : 18;
+    game.cursor.x = clamp(game.cursor.x + CURSOR_KEYS[key][0] * step, 8, BOARD_W - 8);
+    game.cursor.y = clamp(game.cursor.y + CURSOR_KEYS[key][1] * step, 8, BOARD_H - 8);
+  } else if ((key === "enter" || key === " ") && game.screen === "playing") {
+    ev.preventDefault();
+    guess(game.cursor.x, game.cursor.y, game.activePanel);
+  }
+});
+
+/* ---------------- frame rendering ---------------- */
+
+function paintPanel(ctx, objects, panel, now) {
+  paintBackdrop(ctx, LEVELS[game.level], now);
+  [...objects].sort((a, b) => a.y - b.y).forEach((o) => paintObject(ctx, o, now));
+
+  /* Numbered green rings, mirrored onto both pictures. */
+  game.board.differences.forEach((d, i) => {
+    if (!d.found) return;
+    const grow = Math.min(1, (now - d.foundAt) / 350);
+    const r = (d.r + 7) * (0.6 + 0.4 * grow) + Math.sin(now / 420 + i) * 1.6;
+    ctx.strokeStyle = "#7ee787"; ctx.lineWidth = 4;
+    ctx.shadowColor = "rgba(126,231,135,.8)"; ctx.shadowBlur = 9;
+    ctx.beginPath(); ctx.arc(d.x, d.y, r, 0, Math.PI * 2); ctx.stroke();
+    ctx.shadowBlur = 0;
+    const badgeX = d.x + r * 0.72, badgeY = d.y - r * 0.72;
+    ctx.fillStyle = "#7ee787"; disc(ctx, badgeX, badgeY, 10);
+    ctx.fillStyle = "#143d17";
+    ctx.font = "bold 12px Trebuchet MS"; ctx.textAlign = "center";
+    ctx.fillText(String(i + 1), badgeX, badgeY + 4);
+  });
+
+  if (game.hintMark && now - game.hintMark.at < 1600) {
+    const u = (now - game.hintMark.at) / 1600;
+    ctx.strokeStyle = `rgba(255,209,102,${1 - u})`; ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(game.hintMark.x, game.hintMark.y,
+            game.hintMark.r + 8 + Math.sin(u * 12) * 5, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  if (game.wrongMark && game.wrongMark.panel === panel && now - game.wrongMark.at < 650) {
+    const { x, y } = game.wrongMark;
+    const u = (now - game.wrongMark.at) / 650;
+    ctx.strokeStyle = `rgba(230,57,70,${1 - u})`;
+    ctx.lineWidth = 5; ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(x - 13, y - 13); ctx.lineTo(x + 13, y + 13);
+    ctx.moveTo(x + 13, y - 13); ctx.lineTo(x - 13, y + 13);
+    ctx.stroke();
+  }
+
+  if (game.cursorVisible && game.activePanel === panel && game.screen === "playing") {
+    const { x, y } = game.cursor;
+    ctx.strokeStyle = "#ffd166"; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.arc(x, y, 15, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x - 22, y); ctx.lineTo(x - 8, y);
+    ctx.moveTo(x + 8, y); ctx.lineTo(x + 22, y);
+    ctx.moveTo(x, y - 22); ctx.lineTo(x, y - 8);
+    ctx.moveTo(x, y + 8); ctx.lineTo(x, y + 22);
+    ctx.stroke();
+  }
+}
+
+let previousFrame = performance.now();
+function frame(now) {
+  const dt = Math.min(0.1, (now - previousFrame) / 1000);
+  previousFrame = now;
+
+  if (game.screen === "playing") {
+    game.timeLeft -= dt;
+    const whole = Math.ceil(game.timeLeft);
+    if (whole !== game.lastWholeSecond) {
+      game.lastWholeSecond = whole;
+      if (whole <= 5 && whole > 0) sfx.tick();
+      refreshHud();
+    }
+    if (game.timeLeft <= 0) {
+      game.timeLeft = 0;
+      refreshHud();
+      timeExpired();
+    }
+  }
+
+  el("panelL").classList.toggle("active", game.activePanel === 0);
+  el("panelR").classList.toggle("active", game.activePanel === 1);
+  paintPanel(penL, game.board.original, 0, now);
+  paintPanel(penR, game.board.twin, 1, now);
+  requestAnimationFrame(frame);
+}
+
+loadLevel(0, false);
+requestAnimationFrame(frame);
+
+/* Hooks for automated play-testing: read the board, start, and guess fairly. */
+window.__twin = {
+  state: () => ({
+    screen: game.screen, level: game.level, score: game.score,
+    hints: game.hints, timeLeft: game.timeLeft,
+    diffs: game.board.differences.map((d) => ({ x: d.x, y: d.y, r: d.r, kind: d.kind, found: d.found })),
+  }),
+  start: startRun,
+  guess,
+};
+</script>
+</body>
+</html>
